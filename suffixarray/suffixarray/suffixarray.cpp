@@ -86,6 +86,27 @@ void mergeSortByID(Suffix* a, int n)
     delete[] temp;
 }
 
+void assignR1(Suffix* a, int n)
+{
+    if (n <= 0)
+        return;
+
+    int rank = 0;
+    a[0].r1 = rank;
+
+    for (int i = 1; i < n; i++)
+    {
+        if (a[i].tag1 != a[i - 1].tag1 ||
+            a[i].tag2 != a[i - 1].tag2)
+        {
+            rank++;
+        }
+
+        a[i].r1 = rank;
+    }
+}
+
+
 void assignR2(Suffix* a, int n, int* r2)
 {
     for (int i = 0; i < n; i++)
