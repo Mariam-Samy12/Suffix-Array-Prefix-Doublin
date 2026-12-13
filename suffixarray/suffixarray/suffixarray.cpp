@@ -1,4 +1,3 @@
-
 #include <iostream>
 #include <string>
 using namespace std;
@@ -61,7 +60,8 @@ void mergeTags(Suffix* a, int left, int mid, int right)
     int i = 0, j = 0, k = left;
     while (i < n1 && j < n2)
     {
-        if (L[i].tag1 < R[j].tag1 || (L[i].tag1 == R[j].tag1 && L[i].tag2 <= R[j].tag2))
+        if (L[i].tag1 < R[j].tag1 ||
+            (L[i].tag1 == R[j].tag1 && L[i].tag2 <= R[j].tag2))
         {
             a[k] = L[i];
             i++;
@@ -160,7 +160,6 @@ void assignR1(Suffix* a, int n)
     }
 }
 
-
 void assignR2(Suffix* a, int n, int* r2)
 {
     for (int i = 0; i < n; i++)
@@ -176,6 +175,7 @@ int main()
 
     if (s[s.length() - 1] != '$')
         s += '$';
+
     int n = s.length();
 
     int* ranks = new int[n];
@@ -185,30 +185,38 @@ int main()
     initializeSuffixes(a, ranks, n);
 
     cout << "\nString: " << s << endl;
+
     cout << "\nInitial Rank Array:\n";
+
     for (int i = 0; i < n; i++)
         cout << ranks[i] << " ";
 
     cout << endl;
 
     cout << "\nSuffix IDs:\n";
+
     for (int i = 0; i < n; i++)
         cout << a[i].id << " ";
+
     cout << endl;
 
     cout << "\nInitialized Suffixes:\n";
+
     for (int i = 0; i < n; i++)
     {
         cout << "ID: " << a[i].id
              << " | Initial Rank: " << a[i].r1
              << endl;
     }
-    
-    for (int k = 1; k < n; k *= 2)
+
+
+    for (int k = 1; k < n; )
     {
+
         for (int i = 0; i < n; i++)
         {
             a[i].tag1 = a[i].r1;
+
             if (i + k < n)
             {
                 a[i].tag2 = ranks[i + k];
@@ -218,19 +226,51 @@ int main()
                 a[i].tag2 = 0;
             }
         }
+
+
         mergeSortTags(a, 0, n);
         assignR1(a, n);
         mergeSortByID(a, n);
         assignR2(a, n, ranks);
+
+
         cout << "\nInverse Suffix Array (k = " << k << "):\n";
+
         for (int i = 0; i < n; i++)
             cout << ranks[i] << " ";
+
         cout << endl;
+
+
+        int maxRank = 0;
+
+        for (int i = 0; i < n; i++)
+        {
+            if (ranks[i] > maxRank)
+                maxRank = ranks[i];
+        }
+
+        if (maxRank == n - 1)
+        {
+            cout << "\nAll suffixes have unique ranks. Stopping.\n";
+            break;
+        }
+
+
+        if (k > n / 2)
+            break;
+
+        k *= 2;
     }
+
+    // Final Suffix Array
     mergeSortTags(a, 0, n);
+
     cout << "\nFinal Suffix Array:\n";
+
     for (int i = 0; i < n; i++)
         cout << a[i].id << " ";
+
     cout << endl;
 
     delete[] ranks;
