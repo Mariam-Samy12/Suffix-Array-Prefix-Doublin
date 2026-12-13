@@ -45,6 +45,60 @@ void initializeSuffixes(Suffix* a, int* ranks, int n)
         a[i].tag2 = -1;
     }
 }
+void mergeTags(Suffix* a, int left, int mid, int right)
+{
+    int n1 = mid - left;
+    int n2 = right - mid;
+
+    Suffix* L = new Suffix[n1];
+    Suffix* R = new Suffix[n2];
+
+    for (int i = 0; i < n1; i++)
+        L[i] = a[left + i];
+    for (int j = 0; j < n2; j++)
+        R[j] = a[mid + j];
+
+    int i = 0, j = 0, k = left;
+    while (i < n1 && j < n2)
+    {
+        if (L[i].tag1 < R[j].tag1 || (L[i].tag1 == R[j].tag1 && L[i].tag2 <= R[j].tag2))
+        {
+            a[k] = L[i];
+            i++;
+        }
+        else
+        {
+            a[k] = R[j];
+            j++;
+        }
+        k++;
+    }
+    while (i < n1)
+    {
+        a[k] = L[i];
+        i++;
+        k++;
+    }
+    while (j < n2)
+    {
+        a[k] = R[j];
+        j++;
+        k++;
+    }
+
+    delete[] L;
+    delete[] R;
+}
+void mergeSortTags(Suffix* a, int left, int right)
+{
+    if (right - left <= 1)
+        return;
+
+    int mid = (left + right) / 2;
+    mergeSortTags(a, left, mid);
+    mergeSortTags(a, mid, right);
+    mergeTags(a, left, mid, right);
+}
 
 void mergeByID(Suffix* a, Suffix* temp,
     int left, int mid, int right)
@@ -149,6 +203,36 @@ int main()
              << " | Initial Rank: " << a[i].r1
              << endl;
     }
+    
+    for (int k = 1; k < n; k *= 2)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            a[i].tag1 = a[i].r1;
+            if (i + k < n)
+            {
+                a[i].tag2 = ranks[i + k];
+            }
+            else
+            {
+                a[i].tag2 = 0;
+            }
+        }
+        mergeSortTags(a, 0, n);
+        assignR1(a, n);
+        mergeSortByID(a, n);
+        assignR2(a, n, ranks);
+        cout << "\nInverse Suffix Array (k = " << k << "):\n";
+        for (int i = 0; i < n; i++)
+            cout << ranks[i] << " ";
+        cout << endl;
+    }
+    mergeSortTags(a, 0, n);
+    cout << "\nFinal Suffix Array:\n";
+    for (int i = 0; i < n; i++)
+        cout << a[i].id << " ";
+    cout << endl;
+
     delete[] ranks;
     delete[] a;
 
